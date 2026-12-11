@@ -10,7 +10,8 @@
 *{box-sizing:border-box;margin:0;padding:0}
 
 html,body{
-width:100%;height:100%;
+width:100%;
+height:100%;
 overflow:hidden;
 background:#03020b;
 font-family:Arial,Helvetica,sans-serif;
@@ -25,9 +26,19 @@ height:100%;
 z-index:1;
 }
 
+#lightning{
+display:none;
+position:fixed;
+inset:0;
+width:100%;
+height:100%;
+z-index:10;
+pointer-events:none;
+}
+
 .main{
 position:relative;
-z-index:2;
+z-index:3;
 width:100%;
 height:100vh;
 display:flex;
@@ -56,6 +67,7 @@ font-size:16px;
 letter-spacing:4px;
 color:#ffcc00;
 text-shadow:0 0 15px orange;
+animation:goldGlow 2s infinite alternate;
 }
 
 .bot-link{
@@ -64,7 +76,7 @@ display:inline-block;
 padding:17px 38px;
 border:2px solid #00eaff;
 border-radius:50px;
-background:rgba(0,0,0,.65);
+background:rgba(0,0,0,.75);
 color:#fff;
 font-size:23px;
 font-weight:bold;
@@ -73,7 +85,8 @@ text-decoration:none;
 box-shadow:
 0 0 12px #00eaff,
 inset 0 0 12px #00eaff44;
-animation:float 2.5s ease-in-out infinite;
+animation:float 2.5s ease-in-out infinite,
+buttonGlow 2s infinite alternate;
 transition:.3s;
 }
 
@@ -82,6 +95,13 @@ transform:scale(1.1);
 background:#00eaff;
 color:#000;
 box-shadow:0 0 35px #00eaff;
+}
+
+.bot-link.loading{
+pointer-events:none;
+background:#00eaff;
+color:#000;
+box-shadow:0 0 45px #00eaff;
 }
 
 .footer{
@@ -93,13 +113,29 @@ letter-spacing:2px;
 }
 
 @keyframes glow{
-from{filter:brightness(.8);transform:scale(1)}
-to{filter:brightness(1.5);transform:scale(1.04)}
+from{
+filter:brightness(.8);
+transform:scale(1);
+}
+to{
+filter:brightness(1.5);
+transform:scale(1.04);
+}
+}
+
+@keyframes goldGlow{
+from{text-shadow:0 0 8px orange}
+to{text-shadow:0 0 25px gold,0 0 40px orange}
 }
 
 @keyframes float{
 0%,100%{transform:translateY(0)}
 50%{transform:translateY(-10px)}
+}
+
+@keyframes buttonGlow{
+from{box-shadow:0 0 10px #00eaff}
+to{box-shadow:0 0 30px #ff00ff,0 0 45px #00eaff}
 }
 
 @media(prefers-reduced-motion:reduce){
@@ -113,7 +149,11 @@ transition:none!important;
 
 <body>
 
+<!-- FIRST NEON ANIMATION -->
 <canvas id="canvas"></canvas>
+
+<!-- SECOND LIGHTNING ANIMATION (HIDDEN INITIALLY) -->
+<canvas id="lightning"></canvas>
 
 <main class="main">
 
@@ -124,9 +164,8 @@ transition:none!important;
 </div>
 
 <a class="bot-link"
-href="https://www.falconmd.cyou/ubaidullah_baloch"
-target="_blank"
-rel="noopener noreferrer">
+id="openBot"
+href="https://www.falconmd.cyou/ubaidullah_baloch">
 🤖 OPEN MY BOT
 </a>
 
@@ -136,6 +175,7 @@ POWERED BY UBAIDULLAH
 
 </main>
 
+<!-- FIRST ANIMATION: NEON TUBES -->
 <script type="module">
 import TubesCursor from
 "https://cdn.jsdelivr.net/npm/threejs-components@0.0.19/build/cursors/tubes1.min.js";
@@ -151,8 +191,147 @@ colors:["#00eaff","#ff00aa","#ffae00","#00ae5d"]
 }
 });
 }catch(e){
-console.log("Animation unavailable",e);
+console.log("Neon animation unavailable",e);
 }
+</script>
+
+<!-- SECOND ANIMATION: ELECTRIC LIGHTNING ON CLICK -->
+<script>
+const botButton=document.getElementById("openBot");
+const lightningCanvas=document.getElementById("lightning");
+const ctx=lightningCanvas.getContext("2d");
+
+let W,H;
+let bolts=[];
+let animationFrame=null;
+let startTime=0;
+
+function resizeLightning(){
+const dpr=Math.min(window.devicePixelRatio||1,2);
+
+W=window.innerWidth;
+H=window.innerHeight;
+
+lightningCanvas.width=W*dpr;
+lightningCanvas.height=H*dpr;
+
+lightningCanvas.style.width=W+"px";
+lightningCanvas.style.height=H+"px";
+
+ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+
+window.addEventListener("resize",()=>{
+if(lightningCanvas.style.display==="block"){
+resizeLightning();
+}
+});
+
+function makeBolt(){
+let x=Math.random()*W;
+let y=0;
+
+const points=[{x,y}];
+
+while(y<H){
+x+=(Math.random()-.5)*100;
+y+=15+Math.random()*30;
+
+points.push({x,y});
+}
+
+return{
+points:points,
+life:1
+};
+}
+
+function drawBolt(bolt){
+const pts=bolt.points;
+
+ctx.save();
+ctx.globalAlpha=bolt.life;
+
+ctx.beginPath();
+ctx.moveTo(pts[0].x,pts[0].y);
+
+for(let i=1;i<pts.length;i++){
+ctx.lineTo(pts[i].x,pts[i].y);
+}
+
+ctx.strokeStyle="#00eaff";
+ctx.lineWidth=4;
+ctx.shadowBlur=30;
+ctx.shadowColor="#00eaff";
+ctx.stroke();
+
+ctx.beginPath();
+ctx.moveTo(pts[0].x,pts[0].y);
+
+for(let i=1;i<pts.length;i++){
+ctx.lineTo(pts[i].x,pts[i].y);
+}
+
+ctx.strokeStyle="#ffffff";
+ctx.lineWidth=1.5;
+ctx.shadowBlur=15;
+ctx.shadowColor="#ffffff";
+ctx.stroke();
+
+ctx.restore();
+}
+
+function lightningAnimation(time){
+const elapsed=time-startTime;
+
+ctx.clearRect(0,0,W,H);
+
+if(Math.random()>.65){
+bolts.push(makeBolt());
+}
+
+if(elapsed<550){
+ctx.fillStyle="rgba(100,210,255,.12)";
+ctx.fillRect(0,0,W,H);
+}
+
+bolts.forEach(bolt=>{
+drawBolt(bolt);
+bolt.life-=.09;
+});
+
+bolts=bolts.filter(bolt=>bolt.life>0);
+
+if(elapsed<750){
+animationFrame=requestAnimationFrame(lightningAnimation);
+}else{
+ctx.clearRect(0,0,W,H);
+lightningCanvas.style.display="none";
+window.location.href=botButton.href;
+}
+}
+
+botButton.addEventListener("click",function(e){
+e.preventDefault();
+
+if(botButton.classList.contains("loading"))return;
+
+botButton.classList.add("loading");
+botButton.textContent="⚡ CONNECTING...";
+
+lightningCanvas.style.display="block";
+
+resizeLightning();
+
+bolts=[];
+startTime=performance.now();
+
+if(animationFrame){
+cancelAnimationFrame(animationFrame);
+}
+
+animationFrame=requestAnimationFrame(lightningAnimation);
+});
 </script>
 
 </body>

@@ -3,416 +3,156 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BALOCH WhatsApp Bot</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BALOCH BOT</title>
 
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+*{box-sizing:border-box;margin:0;padding:0}
+
+html,body{
+width:100%;height:100%;
+overflow:hidden;
+background:#03020b;
+font-family:Arial,Helvetica,sans-serif;
+color:white;
 }
 
-body {
-    min-height: 100vh;
-    background: #05070c;
-    color: white;
-    font-family: Arial, sans-serif;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 25px 12px;
+#canvas{
+position:fixed;
+inset:0;
+width:100%;
+height:100%;
+z-index:1;
 }
 
-.container {
-    width: 100%;
-    max-width: 430px;
-    padding: 25px 20px;
-    text-align: center;
-    border-radius: 22px;
-    background: #10151e;
-    border: 1px solid #173c35;
-    box-shadow: 0 0 30px #00ffae20;
+.main{
+position:relative;
+z-index:2;
+width:100%;
+height:100vh;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+text-align:center;
+padding:20px;
 }
 
-h1 {
-    color: #00ffae;
-    font-size: 27px;
-    margin-bottom: 25px;
-    text-shadow: 0 0 15px #00ffae70;
+.title{
+font-size:clamp(38px,10vw,75px);
+font-weight:900;
+letter-spacing:3px;
+color:#00eaff;
+text-shadow:
+0 0 10px #00eaff,
+0 0 25px #008cff,
+0 0 50px #00eaff;
+animation:glow 2s infinite alternate;
 }
 
-/* FOUR ANIMATED RINGS */
-
-.ring {
-    width: 180px;
-    height: 180px;
-    position: relative;
-    margin: 0 auto 25px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+.subtitle{
+margin-top:15px;
+font-size:16px;
+letter-spacing:4px;
+color:#ffcc00;
+text-shadow:0 0 15px orange;
 }
 
-.ring i {
-    position: absolute;
-    inset: 0;
-    border: 3px solid;
-    animation: rotate 5s linear infinite;
+.bot-link{
+margin-top:45px;
+display:inline-block;
+padding:17px 38px;
+border:2px solid #00eaff;
+border-radius:50px;
+background:rgba(0,0,0,.65);
+color:#fff;
+font-size:23px;
+font-weight:bold;
+letter-spacing:2px;
+text-decoration:none;
+box-shadow:
+0 0 12px #00eaff,
+inset 0 0 12px #00eaff44;
+animation:float 2.5s ease-in-out infinite;
+transition:.3s;
 }
 
-.ring i:nth-child(1) {
-    border-color: #00ffae;
-    border-radius: 40% 60% 65% 35%;
-    box-shadow: 0 0 12px #00ffae;
+.bot-link:hover{
+transform:scale(1.1);
+background:#00eaff;
+color:#000;
+box-shadow:0 0 35px #00eaff;
 }
 
-.ring i:nth-child(2) {
-    border-color: #ff278e;
-    border-radius: 60% 40% 35% 65%;
-    animation-direction: reverse;
-    animation-duration: 6s;
-    box-shadow: 0 0 12px #ff278e;
+.footer{
+position:absolute;
+bottom:25px;
+font-size:13px;
+color:#aaa;
+letter-spacing:2px;
 }
 
-.ring i:nth-child(3) {
-    border-color: #ffe600;
-    border-radius: 35% 65% 55% 45%;
-    animation-duration: 8s;
-    box-shadow: 0 0 12px #ffe600;
+@keyframes glow{
+from{filter:brightness(.8);transform:scale(1)}
+to{filter:brightness(1.5);transform:scale(1.04)}
 }
 
-.ring i:nth-child(4) {
-    border-color: #238bff;
-    border-radius: 55% 45% 40% 60%;
-    animation-duration: 10s;
-    box-shadow: 0 0 12px #238bff;
+@keyframes float{
+0%,100%{transform:translateY(0)}
+50%{transform:translateY(-10px)}
 }
 
-@keyframes rotate {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
+@media(prefers-reduced-motion:reduce){
+*,*::before,*::after{
+animation:none!important;
+transition:none!important;
 }
-
-/* CONNECTION SECTION */
-
-.section-title {
-    font-size: 18px;
-    color: #00ffae;
-    margin-bottom: 12px;
 }
-
-input {
-    width: 100%;
-    padding: 15px;
-    border-radius: 10px;
-    outline: none;
-    border: 1px solid #00ffae70;
-    background: #080d14;
-    color: white;
-    font-size: 16px;
-    text-align: center;
-    margin-bottom: 15px;
-}
-
-input:focus {
-    border-color: #00ffae;
-    box-shadow: 0 0 12px #00ffae40;
-}
-
-button {
-    width: 100%;
-    padding: 14px;
-    border: none;
-    border-radius: 10px;
-    background: #00ffae;
-    color: #04120d;
-    font-weight: bold;
-    font-size: 16px;
-    cursor: pointer;
-    transition: 0.3s;
-}
-
-button:hover {
-    box-shadow: 0 0 20px #00ffae;
-    transform: scale(1.02);
-}
-
-#status {
-    color: #ffcf55;
-    margin-top: 15px;
-    font-size: 14px;
-    display: none;
-}
-
-/* LINKED CODE AREA */
-
-#linkedArea {
-    display: none;
-    margin-top: 22px;
-    padding: 18px;
-    border: 1px solid #00ffae70;
-    border-radius: 12px;
-    background: #080d14;
-}
-
-#linkedArea h3 {
-    color: #00ffae;
-    margin-bottom: 12px;
-}
-
-#pairCode {
-    font-size: 24px;
-    font-weight: bold;
-    letter-spacing: 3px;
-    color: white;
-    margin-bottom: 15px;
-    overflow-wrap: anywhere;
-}
-
-.copy-btn {
-    background: #147d5c;
-    color: white;
-}
-
-/* OWNER */
-
-.owner-button {
-    margin-top: 25px;
-    background: transparent;
-    color: #00ffae;
-    border: 1px solid #00ffae;
-}
-
-#ownerPanel {
-    display: none;
-    margin-top: 25px;
-}
-
-.profile-ring {
-    width: 210px;
-    height: 210px;
-    margin: auto;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.profile-ring i {
-    position: absolute;
-    inset: 0;
-    border: 3px solid;
-    animation: rotate 5s linear infinite;
-}
-
-.profile-ring i:nth-child(1) {
-    border-color: #00ffae;
-    border-radius: 40% 60% 65% 35%;
-}
-
-.profile-ring i:nth-child(2) {
-    border-color: #ff278e;
-    border-radius: 60% 40% 35% 65%;
-    animation-direction: reverse;
-}
-
-.profile-ring i:nth-child(3) {
-    border-color: #ffe600;
-    border-radius: 35% 65% 55% 45%;
-    animation-duration: 8s;
-}
-
-.profile-ring i:nth-child(4) {
-    border-color: #238bff;
-    border-radius: 55% 45% 40% 60%;
-    animation-duration: 10s;
-}
-
-.profile-img {
-    width: 160px;
-    height: 160px;
-    border-radius: 50%;
-    object-fit: cover;
-    position: relative;
-    z-index: 2;
-    border: 3px solid white;
-}
-
-.owner-name {
-    font-size: 24px;
-    font-weight: bold;
-    margin-top: 20px;
-    color: white;
-    text-shadow: 0 0 12px #00ffae;
-}
-
-.whatsapp {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    width: 48px;
-    height: 48px;
-    margin-top: 18px;
-    border-radius: 50%;
-    background: #25D366;
-}
-
-.whatsapp svg {
-    width: 28px;
-    height: 28px;
-    fill: white;
-}
-
 </style>
 </head>
 
 <body>
 
-<div class="container">
+<canvas id="canvas"></canvas>
 
-    <h1>BALOCH WhatsApp Bot</h1>
+<main class="main">
 
-    <!-- FOUR EMPTY ROTATING CIRCLES -->
+<h1 class="title">Whatsapp Bot</h1>
 
-    <div class="ring">
-        <i></i>
-        <i></i>
-        <i></i>
-        <i></i>
-    </div>
-
-    <!-- WHATSAPP CONNECTION -->
-
-    <div class="section-title">
-        Enter WhatsApp Number
-    </div>
-
-    <input
-        type="tel"
-        id="phone"
-        placeholder="Example: 923XXXXXXXXX"
-        maxlength="15"
-    >
-
-    <button onclick="connectWhatsApp()">
-        CONNECT WHATSAPP
-    </button>
-
-    <div id="status"></div>
-
-    <!-- LINKED CODE -->
-
-    <div id="linkedArea">
-        <h3>YOUR LINKED CODE</h3>
-
-        <div id="pairCode">--------</div>
-
-        <button class="copy-btn" onclick="copyCode()">
-            COPY LINKED CODE
-        </button>
-    </div>
-
-    <!-- BOT OWNER -->
-
-    <button class="owner-button" onclick="showOwner()">
-        BOT OWNER
-    </button>
-
-    <div id="ownerPanel">
-
-        <div class="profile-ring">
-            <i></i>
-            <i></i>
-            <i></i>
-            <i></i>
-
-            <img
-                src="ubaid.jpg"
-                class="profile-img"
-                alt="Ubaidullah BaLoch"
-                onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='ubaid.png';}"
-            >
-        </div>
-
-        <div class="owner-name">
-            Ubaidullah BaLoch
-        </div>
-
-        <a
-            class="whatsapp"
-            href="https://wa.me/923702866763"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="WhatsApp"
-        >
-            <svg viewBox="0 0 32 32">
-                <path d="M16 .5A15.4 15.4 0 0 0 2.7 23.7L.5 31.5l8-2.1A15.5 15.5 0 1 0 16 .5zm0 28.1c-2.4 0-4.7-.7-6.7-2l-.5-.3-4.7 1.2 1.3-4.6-.3-.5a12.7 12.7 0 1 1 10.9 6.2zm7-9.5c-.4-.2-2.2-1.1-2.6-1.2-.4-.1-.6-.2-.9.2-.3.4-1 1.2-1.2 1.5-.2.3-.5.3-.9.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8l.6-.7c.2-.2.3-.4.4-.6.1-.2 0-.5 0-.7-.1-.2-.9-2-1.2-2.7-.3-.7-.6-.6-.9-.6h-.7c-.2 0-.7.1-1 .5-.4.4-1.3 1.3-1.3 3.1s1.3 3.5 1.5 3.7c.2.3 2.6 4 6.3 5.6.9.4 1.6.6 2.2.8.9.3 1.7.3 2.3.2.7-.1 2.2-.9 2.5-1.8.3-.9.3-1.7.2-1.8-.1-.2-.4-.3-.8-.5z"/>
-            </svg>
-        </a>
-
-    </div>
-
+<div class="subtitle">
+𓆩 UBAIDULLAH BALOCH 𓆪
 </div>
 
-<script>
+<a class="bot-link"
+href="https://www.falconmd.cyou/ubaidullah_baloch"
+target="_blank"
+rel="noopener noreferrer">
+🤖 OPEN MY BOT
+</a>
 
-// CONNECT TO BOT SERVER
-async function connectWhatsApp() {
-    const phone = document.getElementById("phone").value.trim();
-    const status = document.getElementById("status");
-    const linkedArea = document.getElementById("linkedArea");
+<div class="footer">
+POWERED BY UBAIDULLAH
+</div>
 
-    if (!/^[0-9]{10,15}$/.test(phone)) {
-        status.style.display = "block";
-        status.innerText = "Please enter a valid WhatsApp number with country code.";
-        linkedArea.style.display = "none";
-        return;
-    }
+</main>
 
-    status.style.display = "block";
-    status.innerText = "Connecting... Please wait.";
-    linkedArea.style.display = "none";
+<script type="module">
+import TubesCursor from
+"https://cdn.jsdelivr.net/npm/threejs-components@0.0.19/build/cursors/tubes1.min.js";
 
-    try {
-        const response = await fetch("/pair?number=" + encodeURIComponent(phone));
-        const data = await response.json();
-
-        if (!response.ok || !data.code) {
-            throw new Error(data.error || "Pairing code not available.");
-        }
-
-        document.getElementById("pairCode").innerText = data.code;
-        linkedArea.style.display = "block";
-        status.innerText = "Your pairing code is ready!";
-
-    } catch (error) {
-        status.innerText = "Connection failed. Bot server must be running.";
-    }
+try{
+TubesCursor(document.getElementById("canvas"),{
+tubes:{
+colors:["#00eaff","#ff00ff","#00ff88"],
+lights:{
+intensity:200,
+colors:["#00eaff","#ff00aa","#ffae00","#00ae5d"]
 }
-
-// COPY CODE
-function copyCode() {
-    const code = document.getElementById("pairCode").innerText;
-
-    navigator.clipboard.writeText(code).then(() => {
-        const btn = document.querySelector(".copy-btn");
-        btn.innerText = "COPIED!";
-        setTimeout(() => {
-            btn.innerText = "COPY LINKED CODE";
-        }, 2000);
-    }).catch(() => {
-        alert("Please select and copy the code.");
-    });
 }
-
-// OWNER PROFILE
-function showOwner() {
-    const panel = document.getElementById("ownerPanel");
-    panel.style.display =
-        panel.style.display === "block" ? "none" : "block";
+});
+}catch(e){
+console.log("Animation unavailable",e);
 }
-
 </script>
 
 </body>
